@@ -2,7 +2,7 @@ name: image
 on:
   workflow_dispatch:
   push:
-    branches: [master]
+    branches: [master, deli-187-forge-registry] # TEMP: test run, remove before merge
     tags: ['v*']
 jobs:
   build:
@@ -19,7 +19,7 @@ jobs:
           REF_TYPE: ${{ github.ref_type }}
         run: |
           set -eu
-          tag=latest; [ "$REF_TYPE" = tag ] && tag="$REF_NAME"
+          tag=latest; [ "$REF_TYPE" = branch ] && [ "$REF_NAME" != master ] && tag=test; [ "$REF_TYPE" = tag ] && tag="$REF_NAME"
           printf %s "$TOKEN" | docker login "$REG" -u "$ACTOR" --password-stdin
           docker build -t "$IMAGE:$tag" .
           docker push "$IMAGE:$tag"
