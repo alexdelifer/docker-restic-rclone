@@ -2,7 +2,7 @@ name: image
 on:
   workflow_dispatch:
   push:
-    branches: [master, deli-187-forge-registry] # TEMP: test run, remove before merge
+    branches: [master]
     tags: ['v*']
 jobs:
   build:
