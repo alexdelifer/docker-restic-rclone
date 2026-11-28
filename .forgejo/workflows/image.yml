@@ -1,0 +1,24 @@
+name: image
+on:
+  push:
+    branches: [master]
+    tags: ['v*']
+jobs:
+  build:
+    runs-on: docker
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build and push to the forge container registry
+        env:
+          REG: forge.delifer.io
+          IMAGE: forge.delifer.io/delisec/docker-restic-rclone
+          TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          ACTOR: ${{ github.actor }}
+          REF_NAME: ${{ github.ref_name }}
+          REF_TYPE: ${{ github.ref_type }}
+        run: |
+          set -eu
+          tag=latest; [ "$REF_TYPE" = tag ] && tag="$REF_NAME"
+          printf %s "$TOKEN" | docker login "$REG" -u "$ACTOR" --password-stdin
+          docker build -t "$IMAGE:$tag" .
+          docker push "$IMAGE:$tag"
