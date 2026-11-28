@@ -19,7 +19,8 @@ jobs:
           REF_TYPE: ${{ github.ref_type }}
         run: |
           set -eu
-          tag=latest; [ "$REF_TYPE" = branch ] && [ "$REF_NAME" != master ] && tag=test; [ "$REF_TYPE" = tag ] && tag="$REF_NAME"
+          tag=latest; [ "$REF_TYPE" = tag ] && tag="$REF_NAME"
+          [ "$REF_TYPE" = tag ] || [ "$REF_NAME" = master ] || { echo "not master or a tag: skipping push"; exit 0; }
           printf %s "$TOKEN" | docker login "$REG" -u "$ACTOR" --password-stdin
           docker build -t "$IMAGE:$tag" .
           docker push "$IMAGE:$tag"
