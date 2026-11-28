@@ -1,11 +1,12 @@
 name: image
 on:
+  workflow_dispatch:
   push:
     branches: [master]
     tags: ['v*']
 jobs:
   build:
-    runs-on: docker
+    runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - name: Build and push to the forge container registry
